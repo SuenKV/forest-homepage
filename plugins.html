@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#05060a" />
+<meta name="description" content="森林工具包 · Excel / Word / PowerPoint 插件功能详解" />
+<title>插件详解 · 森林工具包</title>
+<link rel="stylesheet" href="assets/motion.css" />
+<link rel="stylesheet" href="assets/effects.css" />
+<style>
+  :root {
+    --bg: #05060a;
+    --ink: #f2f4f8;
+    --muted: #8b91a6;
+    --line: rgba(255, 255, 255, 0.1);
+    --lime: #d4ff3f;
+    --blue: #6b8cff;
+    --accent: #d4ff3f;
+    --accent-hover: #6b8cff;
+    --radius: 20px;
+    --max: 1100px;
+    --pad: clamp(18px, 4vw, 48px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+      'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    color: var(--ink); background: var(--bg);
+    min-height: 100vh; line-height: 1.7; -webkit-font-smoothing: antialiased; position: relative;
+  }
+  a { color: inherit; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); position: relative; z-index: 2; }
+  section { padding: clamp(44px, 7vw, 84px) 0; }
+  .eyebrow { color: var(--lime); font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 600; }
+  h1 { font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -0.02em; margin: 14px 0 10px; font-weight: 800; }
+  h2 { font-size: 1.35rem; margin-bottom: 4px; }
+  .muted { color: var(--muted); }
+  .glass {
+    background: linear-gradient(160deg, rgba(10,12,20,0.72), rgba(10,12,20,0.55));
+    border: 1px solid var(--line); border-radius: var(--radius);
+    backdrop-filter: blur(16px) saturate(120%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 30px 60px -40px rgba(0,0,0,0.9);
+  }
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: blur(14px); background: rgba(5, 6, 10, 0.72);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .inner { max-width: var(--max); margin: 0 auto; padding: 14px var(--pad); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; }
+  .logo-mark { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--lime), var(--blue)); display: grid; place-items: center; color: #101208; font-weight: 800; }
+  nav .links { display: flex; align-items: center; gap: 20px; font-size: 0.9rem; }
+  nav .links a { color: var(--muted); text-decoration: none; transition: color .2s; }
+  nav .links a:hover { color: var(--ink); }
+  nav .links a.active { color: var(--lime); font-weight: 600; }
+  @media (max-width: 640px) { nav .links a:not(.keep) { display: none; } }
+
+  .plugin { padding: clamp(26px, 4vw, 40px); margin-bottom: 22px; }
+  .plugin .head { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+  .plugin .icon { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; border: 1px solid var(--line); flex: none; }
+  .icon.excel { color: #6ee7a0; } .icon.word { color: var(--blue); } .icon.ppt { color: #ff9d7a; }
+  .plugin ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-top: 8px; }
+  .plugin li { color: var(--muted); font-size: 0.92rem; padding-left: 22px; position: relative; }
+  .plugin li::before { content: "▸"; position: absolute; left: 4px; color: var(--lime); }
+  .plugin li b { color: var(--ink); font-weight: 600; }
+  .badge { font-size: 0.7rem; padding: 3px 12px; border-radius: 999px; border: 1px solid rgba(212,255,63,0.4); color: var(--lime); }
+
+  footer { border-top: 1px solid var(--line); padding: 30px var(--pad); text-align: center; color: var(--muted); font-size: 0.8rem; position: relative; z-index: 2; }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+</style>
+</head>
+<body data-bg="particles">
+
+<nav>
+  <div class="inner">
+    <a class="logo" href="index.html"><span class="logo-mark">森</span>森林工具包</a>
+    <div class="links">
+      <a href="index.html">首页</a>
+      <a href="effects.html">特效实验室</a>
+      <a href="plugins.html" class="active keep">插件详解</a>
+      <a href="index.html#changelog" class="keep">更新日志</a>
+      <a href="https://gitee.com/suenty/forest-tools/releases" target="_blank" rel="noopener">下载</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <header style="padding-top: clamp(44px, 7vw, 88px);">
+    <div class="eyebrow">Plugins</div>
+    <h1>插件<span style="color:var(--lime)">详解</span></h1>
+    <p class="muted" style="max-width: 620px;">
+      安装后出现在对应 Office 的功能区，无需登录、离线可用。以下按插件列出主要功能。
+    </p>
+  </header>
+
+  <section>
+    <div class="plugin glass fx-card">
+      <div class="head">
+        <div class="icon excel">📊</div>
+        <div>
+          <h2>Excel 插件 <span class="badge">审计 · 底稿</span></h2>
+          <div class="muted small" style="font-size:.8rem;">功能区：数据工具 / 底稿工具 / 身份证工具 / 右键菜单</div>
+        </div>
+      </div>
+      <ul>
+        <li><b>证券代码自动联想</b> —— 输入代码即时补全名称，支持 A 股市场</li>
+        <li><b>巨潮公告查询</b> —— 区间公告检索与表格导出</li>
+        <li><b>底稿合并 / 拆分</b> —— 多表汇总、按列值拆分为多文件</li>
+        <li><b>底稿披露检查</b> —— 按文件 / 文件夹批量核对披露项</li>
+        <li><b>附注智能标注</b> —— 附注定位与批量批注</li>
+        <li><b>序时账处理</b> —— 关键字识别、科目处理、输出列定制</li>
+        <li><b>借贷方分析 / 银企对账</b> —— 自动匹配与差异标记</li>
+        <li><b>抽样 / 透视 / 格式转换</b> —— 常用底稿操作一键完成</li>
+        <li><b>身份证生成与公式预览</b> —— 测试数据构造与公式速查</li>
+        <li><b>自定义右键菜单</b> —— 按个人习惯配置 Excel 右键功能</li>
+      </ul>
+    </div>
+
+    <div class="plugin glass fx-card">
+      <div class="head">
+        <div class="icon word">📝</div>
+        <div>
+          <h2>Word 插件 <span class="badge">排版 · 底稿</span></h2>
+          <div class="muted small" style="font-size:.8rem;">功能区：查找替换 / 表格 / 导航</div>
+        </div>
+      </div>
+      <ul>
+        <li><b>预制查找替换</b> —— 通配符模板库，参数化输入，分组引用（\1 \2）</li>
+        <li><b>查找 / 替换定位预览</b> —— 先预览命中再执行，支持选区与全文范围</li>
+        <li><b>表格一键格式化</b> —— 统一行高列宽、字体与边框样式</li>
+        <li><b>边框方案配置</b> —— 常用底稿表格边框一键套用</li>
+        <li><b>导航窗格大纲</b> —— 长文档结构一目了然</li>
+        <li><b>样式管理</b> —— 批量整理正文 / 表格样式</li>
+      </ul>
+    </div>
+
+    <div class="plugin glass fx-card">
+      <div class="head">
+        <div class="icon ppt">📽️</div>
+        <div>
+          <h2>PowerPoint 插件 <span class="badge">演示辅助</span></h2>
+          <div class="muted small" style="font-size:.8rem;">功能区：演示工具</div>
+        </div>
+      </div>
+      <ul>
+        <li><b>演示辅助工具集</b> —— 幻灯片批量处理与格式整理</li>
+        <li><b>统一更新体系</b> —— 与 Excel / Word 插件共用安装与自动更新</li>
+      </ul>
+    </div>
+
+    <div class="plugin glass fx-card">
+      <div class="head">
+        <div class="icon" style="color:var(--violet)">🧰</div>
+        <div>
+          <h2>独立工具 <span class="badge">随安装包部署</span></h2>
+        </div>
+      </div>
+      <ul>
+        <li><b>森林助手</b> —— 检查更新、更新日志、下载历史版本</li>
+        <li><b>贴图工具</b> —— 截图钉桌悬浮置顶，对照录入利器</li>
+        <li><b>修复工具</b> —— VSTO 环境诊断、结束占用进程、卸载清理</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div>免费·非商业使用许可 · © 2026 森林 · <a href="index.html">森林工具包</a></div>
+</footer>
+
+<script src="assets/effects.js"></script>
+<script src="assets/motion.js"></script>
+<script>
+  setupBackground();
+  ['setupMagnetic', 'setupRipple', 'setupCardObserver', 'setupCardPointer', 'setupGrain', 'setupScrollProgress']
+    .forEach(function (fn) {
+      try { if (typeof window[fn] === 'function') window[fn](); } catch (e) { /* 单项失败不影响其余 */ }
+    });
+</script>
+</body>
+</html>

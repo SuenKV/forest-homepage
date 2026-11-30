@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#05060a" />
+<meta name="description" content="森林工具包 · 特效实验室：14 种动态背景与交互动效实时演示" />
+<title>特效实验室 · 森林工具包</title>
+<link rel="stylesheet" href="assets/motion.css" />
+<link rel="stylesheet" href="assets/effects.css" />
+<style>
+  :root {
+    --bg: #05060a;
+    --ink: #f2f4f8;
+    --muted: #8b91a6;
+    --line: rgba(255, 255, 255, 0.1);
+    --lime: #d4ff3f;
+    --blue: #6b8cff;
+    --violet: #b18cff;
+    --accent: #d4ff3f;        /* 特效引擎主色（柠檬） */
+    --accent-hover: #6b8cff;  /* 特效引擎副色（蓝） */
+    --radius: 20px;
+    --max: 1200px;
+    --pad: clamp(18px, 4vw, 48px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+      'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    min-height: 100vh;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    position: relative;
+  }
+  a { color: inherit; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); position: relative; z-index: 2; }
+  section { padding: clamp(40px, 6vw, 72px) 0; }
+  .eyebrow { color: var(--lime); font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 600; }
+  h1 { font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -0.02em; margin: 14px 0 10px; font-weight: 800; }
+  h2 { font-size: clamp(1.3rem, 2.6vw, 1.8rem); margin: 10px 0 8px; }
+  .muted { color: var(--muted); }
+  .glass {
+    background: linear-gradient(160deg, rgba(10,12,20,0.72), rgba(10,12,20,0.55));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    backdrop-filter: blur(16px) saturate(120%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 30px 60px -40px rgba(0,0,0,0.9);
+  }
+
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: blur(14px); background: rgba(5, 6, 10, 0.72);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .inner { max-width: var(--max); margin: 0 auto; padding: 14px var(--pad); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; }
+  .logo-mark { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--lime), var(--blue)); display: grid; place-items: center; color: #101208; font-weight: 800; }
+  nav .links { display: flex; align-items: center; gap: 20px; font-size: 0.9rem; }
+  nav .links a { color: var(--muted); text-decoration: none; transition: color .2s; }
+  nav .links a:hover, nav .links a.active { color: var(--ink); }
+  nav .links a.active { color: var(--lime); font-weight: 600; }
+  @media (max-width: 640px) { nav .links a:not(.keep) { display: none; } }
+
+  /* 控制条 */
+  .control { padding: 18px 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .control label { font-size: 0.9rem; color: var(--muted); }
+  #background-select {
+    font: inherit; font-size: 0.95rem; padding: 10px 16px; border-radius: 999px;
+    background: rgba(255,255,255,0.06); color: var(--ink); border: 1px solid var(--line);
+    cursor: pointer; outline: none; min-width: 200px;
+  }
+  #background-select option { background: #0a0c14; color: var(--ink); }
+
+  /* 效果卡片 */
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 18px; }
+  .chip {
+    padding: 14px 16px; cursor: pointer; transition: border-color .25s, transform .25s, background .25s;
+    user-select: none;
+  }
+  .chip:hover { transform: translateY(-3px); border-color: rgba(212,255,63,0.4); }
+  .chip.on { border-color: var(--lime); background: linear-gradient(160deg, rgba(212,255,63,0.12), rgba(255,255,255,0.03)); }
+  .chip b { display: block; font-size: 0.92rem; }
+  .chip span { font-size: 0.76rem; color: var(--muted); }
+
+  .demo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 18px; }
+  .demo-card { padding: 26px 24px; }
+  .demo-card h3 { font-size: 1rem; margin-bottom: 6px; }
+  .demo-card p { color: var(--muted); font-size: 0.86rem; }
+
+  .shimmer-line { font-size: clamp(1.6rem, 3.6vw, 2.4rem); font-weight: 800; letter-spacing: -0.01em; }
+  .glitch-line { font-size: clamp(1.6rem, 3.6vw, 2.4rem); font-weight: 800; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 24px; border-radius: 999px; border: 1px solid var(--line);
+    font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    text-decoration: none; background: rgba(255,255,255,0.04); color: var(--ink);
+  }
+  .btn-primary { background: var(--lime); color: #101208; border-color: transparent; box-shadow: 0 10px 30px -10px rgba(212,255,63,0.5); }
+
+  footer { border-top: 1px solid var(--line); padding: 30px var(--pad); text-align: center; color: var(--muted); font-size: 0.8rem; position: relative; z-index: 2; }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+</style>
+</head>
+<body data-bg="aurora">
+
+<nav>
+  <div class="inner">
+    <a class="logo" href="index.html"><span class="logo-mark">森</span>森林工具包</a>
+    <div class="links">
+      <a href="index.html">首页</a>
+      <a href="effects.html" class="active keep">特效实验室</a>
+      <a href="plugins.html">插件详解</a>
+      <a href="index.html#changelog" class="keep">更新日志</a>
+      <a href="https://gitee.com/suenty/forest-tools/releases" target="_blank" rel="noopener">下载</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <header style="padding-top: clamp(44px, 7vw, 88px);">
+    <div class="eyebrow">Effects Lab</div>
+    <h1>特效<span style="color:var(--lime)">实验室</span></h1>
+    <p class="muted" style="max-width: 620px;">
+      实时切换 14 种动态背景与多种交互动效。以下所有效果均为纯前端 Canvas / CSS 实现，随本页一并开源。
+    </p>
+
+    <div class="glass control" style="margin-top: 30px;">
+      <label for="background-select">背景特效：</label>
+      <select id="background-select">
+        <option value="aurora">极光幕</option>
+        <option value="dot-grid">点阵光场</option>
+        <option value="particles">粒子浮动</option>
+        <option value="particle-network">连线粒子</option>
+        <option value="wave-lines">波形线</option>
+        <option value="gradient-flow">渐变流光</option>
+        <option value="laser-beam">激光线条</option>
+        <option value="stars">星空闪烁</option>
+        <option value="glow-pulse">脉冲光斑</option>
+        <option value="fireworks">烟花绽放</option>
+        <option value="ripple">水波纹</option>
+        <option value="bokeh">散景光点</option>
+        <option value="diagonal-beam">斜切光带</option>
+        <option value="geometric-grid">几何网格</option>
+        <option value="off">关闭背景</option>
+      </select>
+      <span class="muted" style="font-size: 0.8rem;">选择会记住，刷新后保持</span>
+    </div>
+
+    <div class="chips" id="chips"></div>
+  </header>
+
+  <!-- 交互动效演示 -->
+  <section id="motion">
+    <div class="eyebrow">Motion</div>
+    <h2>交互动效演示</h2>
+    <p class="muted">鼠标悬停 / 点击下面的卡片与按钮，体验真实交互反馈。</p>
+
+    <div class="demo-grid">
+      <div class="demo-card glass fx-card">
+        <h3>卡片 3D 倾斜 + 流光</h3>
+        <p>移动鼠标：卡片随指针轻微倾斜，一道流光扫过表面（fx-card-glare）。</p>
+      </div>
+      <div class="demo-card glass fx-card">
+        <h3>点击涟漪</h3>
+        <p>在卡片内任意点击，会从点击处扩散一圈涟漪（fx-ripple）。</p>
+      </div>
+      <div class="demo-card glass" style="display:flex; flex-direction:column; gap:12px; justify-content:center;">
+        <span class="muted" style="font-size:0.8rem;">流光文字（fx-shimmer）：</span>
+        <div class="shimmer-line fx-shimmer" data-text="森林工具包">森林工具包</div>
+      </div>
+      <div class="demo-card glass" style="display:flex; flex-direction:column; gap:12px; justify-content:center;">
+        <span class="muted" style="font-size:0.8rem;">故障字（fx-glitch）：</span>
+        <div class="glitch-line fx-glitch" data-text="FREE · 非商业">FREE · 非商业</div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:14px; margin-top: 26px; flex-wrap: wrap;">
+      <button class="btn btn-primary fx-magnetic" id="toast-btn">磁性按钮（试试靠近）</button>
+      <a class="btn fx-magnetic" href="index.html">返回首页</a>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div>免费·非商业使用许可 · © 2026 森林 · <a href="index.html">森林工具包</a> · 特效引擎移植自多功能文件处理工具</div>
+</footer>
+
+<script src="assets/effects.js"></script>
+<script src="assets/motion.js"></script>
+<script>
+  // ── 背景引擎：首访默认极光，用户选择后持久化 ──
+  var stored = null;
+  try { stored = localStorage.getItem('forest-bg'); } catch (e) {}
+  if (!stored || stored === 'dot-grid') {
+    // 引擎默认点是阵光场，本页默认改用极光（不覆盖用户已保存的选择）
+    if (stored === null) { try { localStorage.setItem('forest-bg', 'aurora'); } catch (e) {} }
+  }
+  setupBackground();
+  if (!stored) apply('aurora');
+
+  // ── 效果清单卡片（点击切换，与下拉框联动）──
+  var MODES = [
+    ['aurora', '极光幕', '层叠光带缓慢流动'],
+    ['dot-grid', '点阵光场', '网格点随波呼吸'],
+    ['particles', '粒子浮动', '光尘缓缓上浮'],
+    ['particle-network', '连线粒子', '粒子间动态连线'],
+    ['wave-lines', '波形线', '多条正弦波叠加'],
+    ['gradient-flow', '渐变流光', '流动的渐变光带'],
+    ['laser-beam', '激光线条', '快速掠过的光束'],
+    ['stars', '星空闪烁', '满天星随机明灭'],
+    ['glow-pulse', '脉冲光斑', '大光斑呼吸起伏'],
+    ['fireworks', '烟花绽放', '随机绽放的粒子烟花'],
+    ['ripple', '水波纹', '点击水面激起涟漪'],
+    ['bokeh', '散景光点', '虚化光斑漂浮'],
+    ['diagonal-beam', '斜切光带', 'CSS 斜切光带滑动'],
+    ['geometric-grid', '几何网格', '纯 CSS 渐隐网格'],
+    ['off', '关闭背景', '恢复纯净底色']
+  ];
+  var chipsBox = document.getElementById('chips');
+  chipsBox.innerHTML = MODES.map(function (m) {
+    return '<div class="chip glass" data-mode="' + m[0] + '"><b>' + m[1] + '</b><span>' + m[2] + '</span></div>';
+  }).join('');
+
+  var sel = document.getElementById('background-select');
+  function syncUi(mode) {
+    sel.value = mode;
+    document.querySelectorAll('.chip').forEach(function (c) {
+      c.classList.toggle('on', c.dataset.mode === mode);
+    });
+  }
+  syncUi(document.body.dataset.bg || 'aurora');
+  sel.addEventListener('change', function () { syncUi(sel.value); });
+  chipsBox.addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (!chip) return;
+    sel.value = chip.dataset.mode;
+    sel.dispatchEvent(new Event('change'));
+    syncUi(chip.dataset.mode);
+  });
+
+  // ── 交互动效：逐项守卫初始化，避免单点故障拖垮整页 ──
+  ['setupTitle', 'setupMagnetic', 'setupRipple', 'setupCardObserver', 'setupCardPointer', 'setupGrain', 'setupScrollProgress']
+    .forEach(function (fn) {
+      try { if (typeof window[fn] === 'function') window[fn](); } catch (e) { /* 单项失败不影响其余 */ }
+    });
+
+  document.getElementById('toast-btn').addEventListener('click', function () {
+    try {
+      if (typeof showToast === 'function') showToast('特效来自 html_tools 的 background.js / motion.js，本页已开源复用。');
+      else this.textContent = '已点击 ✓';
+    } catch (e) { this.textContent = '已点击 ✓'; }
+  });
+</script>
+</body>
+</html>
