@@ -110,8 +110,41 @@
     background: rgba(255,255,255,0.03);
   }
   .lunar-chip b { color: var(--lime); font-weight: 600; }
-  @media (max-width: 860px) { nav .links .hide-m { display: none; } }
-  @media (max-width: 640px) { nav .links { display: none; } }
+  /* ── 汉堡菜单（窄屏）与回到顶部 ── */
+  .menu-btn {
+    display: none; background: rgba(255,255,255,0.04); border: 1px solid var(--line);
+    border-radius: 10px; color: var(--ink); font-size: 1.05rem;
+    width: 38px; height: 38px; cursor: pointer; flex: none;
+  }
+  .menu-btn:hover { border-color: rgba(212,255,63,0.5); color: var(--lime); }
+  nav .inner { position: relative; }
+  .m-menu {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    background: rgba(5,6,10,0.97); border-bottom: 1px solid var(--line);
+    padding: 6px var(--pad) 14px;
+  }
+  .m-menu.open { display: block; }
+  .m-menu a {
+    display: block; padding: 13px 4px; color: var(--ink); text-decoration: none;
+    border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.95rem;
+  }
+  .m-menu a:last-child { border-bottom: none; }
+  .to-top {
+    position: fixed; right: 22px; bottom: 26px; z-index: 40;
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--line); background: rgba(10,12,20,0.85);
+    color: var(--ink); font-size: 1.15rem; cursor: pointer;
+    backdrop-filter: blur(8px);
+    opacity: 0; visibility: hidden; transform: translateY(10px);
+    transition: opacity .3s ease, transform .3s ease, visibility .3s, border-color .3s, color .3s;
+  }
+  .to-top.show { opacity: 1; visibility: visible; transform: none; }
+  .to-top:hover { border-color: rgba(212,255,63,0.6); color: var(--lime); }
+  @media (max-width: 860px) {
+    nav .links { display: none; }
+    .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+  }
+  @media (max-width: 640px) { .to-top { right: 14px; bottom: 18px; } }
 
   /* ── Hero ── */
   .hero { padding-top: clamp(64px, 10vw, 120px); padding-bottom: clamp(40px, 6vw, 72px); }
@@ -253,7 +286,7 @@
 
 <nav>
   <div class="inner">
-    <div class="logo"><span class="logo-mark">森</span>你好森林</div>
+    <a class="logo" href="index.html" style="text-decoration:none;"><span class="logo-mark">森</span>你好森林</a>
     <div class="links">
       <a href="#plugins">插件</a>
       <a href="plugins.html">插件详解</a>
@@ -262,6 +295,15 @@
       <a href="https://gitee.com/suenty/forest-tools" target="_blank" rel="noopener">Gitee</a>
       <span class="lunar-chip" id="lunar-chip" style="display:none"></span>
     </div>
+    <button class="menu-btn" id="menu-btn" aria-label="菜单">☰</button>
+  </div>
+  <div class="m-menu" id="m-menu">
+    <a href="#plugins">插件</a>
+    <a href="plugins.html">插件详解</a>
+    <a href="#changelog">更新日志</a>
+    <a href="#download">下载</a>
+    <a href="https://gitee.com/suenty/forest-tools" target="_blank" rel="noopener">Gitee</a>
+    <a href="https://mp.weixin.qq.com/mp/profile_ext?action=home&__biz=MzkxMzU5NjAwNw%3D%3D" target="_blank" rel="noopener">微信公众号 · 你好森林</a>
   </div>
 </nav>
 
@@ -370,7 +412,7 @@
 
 <footer>
   <div class="links">
-    <a href="https://weixin.sogou.com/weixin?type=1&query=%E4%BD%A0%E5%A5%BD%E6%A3%AE%E6%9E%97" target="_blank" rel="noopener">微信公众号 · 你好森林</a>
+    <a href="https://mp.weixin.qq.com/mp/profile_ext?action=home&__biz=MzkxMzU5NjAwNw%3D%3D" target="_blank" rel="noopener">微信公众号 · 你好森林</a>
     <a href="https://gitee.com/suenty/forest-tools" target="_blank" rel="noopener">Gitee 仓库</a>
     <a href="https://gitee.com/suenty/forest-tools/releases" target="_blank" rel="noopener">全部版本</a>
   </div>
@@ -598,6 +640,27 @@
       "https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js",
       "https://unpkg.com/three@0.152.2/build/three.min.js"
     ], 0);
+  })();
+</script>
+<button class="to-top" id="to-top" aria-label="回到顶部">↑</button>
+<script>
+  // 回到顶部：下滑超过 400px 出现，点击平滑回顶
+  (function () {
+    var btn = document.getElementById('to-top');
+    var onScroll = function () { btn.classList.toggle('show', window.scrollY > 400); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    btn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  })();
+  // 汉堡菜单：窄屏收纳全部导航
+  (function () {
+    var btn = document.getElementById('menu-btn'), menu = document.getElementById('m-menu');
+    if (!btn || !menu) return;
+    btn.addEventListener('click', function (e) { e.stopPropagation(); menu.classList.toggle('open'); });
+    menu.addEventListener('click', function (e) { if (e.target.tagName === 'A') menu.classList.remove('open'); });
+    document.addEventListener('click', function (e) {
+      if (menu.classList.contains('open') && !menu.contains(e.target) && e.target !== btn) menu.classList.remove('open');
+    });
   })();
 </script>
 </body>
