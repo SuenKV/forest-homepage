@@ -119,10 +119,7 @@
     font-size: clamp(2.4rem, 6.5vw, 4.6rem);
     line-height: 1.08; letter-spacing: -0.02em; margin: 18px 0 16px; font-weight: 800;
   }
-  .hero h1 .hl {
-    color: var(--lime);
-    text-shadow: 0 0 10px rgba(212,255,63,0.45), 0 0 34px rgba(212,255,63,0.22);
-  }
+  .hero h1 .hl { color: var(--lime); }
   .hero p.lead { max-width: 640px; color: var(--muted); font-size: 1.05rem; }
   .hero .cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
 
@@ -149,20 +146,28 @@
   .neon { --nr: 212; --ng: 255; --nb: 63; position: relative; }
   .neon::after {
     content: ""; position: absolute; inset: -1px; border-radius: inherit;
-    pointer-events: none; opacity: 0.6; transition: opacity .3s ease;
+    pointer-events: none; opacity: 0; transition: opacity .3s ease;
     border: 1px solid rgba(var(--nr), var(--ng), var(--nb), 0.55);
     box-shadow:
       0 0 8px rgba(var(--nr), var(--ng), var(--nb), 0.35),
       0 0 26px rgba(var(--nr), var(--ng), var(--nb), 0.18),
       inset 0 0 16px rgba(var(--nr), var(--ng), var(--nb), 0.08);
-    animation: neon-breathe 3.6s ease-in-out infinite;
   }
-  .neon:hover::after { opacity: 1; }
+  /* 触碰才亮起：闪烁 + 辉光范围增大 */
+  .neon:hover::after {
+    opacity: 1;
+    border-width: 1px;
+    box-shadow:
+      0 0 14px rgba(var(--nr), var(--ng), var(--nb), 0.55),
+      0 0 52px rgba(var(--nr), var(--ng), var(--nb), 0.3),
+      inset 0 0 22px rgba(var(--nr), var(--ng), var(--nb), 0.14);
+    animation: neon-breathe 1.6s ease-in-out infinite;
+  }
   @keyframes neon-breathe {
-    0%, 100% { opacity: 0.5; }
-    46% { opacity: 0.95; }
-    48% { opacity: 0.55; }   /* 偶发闪烁，霓虹灯管质感 */
-    52% { opacity: 0.9; }
+    0%, 100% { opacity: 0.65; }
+    46% { opacity: 1; }
+    48% { opacity: 0.5; }    /* 偶发闪烁，霓虹灯管质感 */
+    52% { opacity: 0.95; }
   }
   .neon-lime   { --nr: 212; --ng: 255; --nb: 63; }
   .neon-green  { --nr: 110; --ng: 231; --nb: 160; }
@@ -171,7 +176,7 @@
   .neon-orange { --nr: 255; --ng: 157; --nb: 122; }
   .neon-pink   { --nr: 255; --ng: 107; --nb: 214; }
   @media (prefers-reduced-motion: reduce) {
-    .neon::after { animation: none; opacity: 0.7; }
+    .neon:hover::after { animation: none; opacity: 0.9; }
   }
   .card .icon {
     width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
@@ -280,8 +285,8 @@
       <div class="card glass reveal neon neon-green">
         <div class="icon excel">📊</div>
         <h3>Excel 插件</h3>
-        <p>证券代码自动联想、巨潮公告查询、底稿处理（拆分合并 / 披露检查 / 附注标注）、序时账处理、借贷方分析、银企对账、抽样、透视表等。</p>
-        <div class="tags"><span class="tag lime">底稿</span><span class="tag">审计</span><span class="tag">证券数据</span></div>
+        <p>13 个功能区、430+ 功能：底稿编制与勾稽、序时账处理、抽凭函证、公式溯源与模型体检、链接替换、在线数据、AI 对话……审计底稿全流程一个功能区装下。</p>
+        <div class="tags"><span class="tag lime">底稿</span><span class="tag">审计</span><span class="tag">AI</span></div>
       </div>
       <div class="card glass reveal neon neon-blue">
         <div class="icon word">📝</div>

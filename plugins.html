@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#05060a" />
-<meta name="description" content="森林工具包 · Excel / Word / PowerPoint 插件功能详解" />
+<meta name="description" content="森林工具包 · 插件功能详解：Excel 插件功能全景，Word / PowerPoint 插件简介" />
 <title>插件详解 · 森林工具包</title>
 <style>
   :root {
@@ -14,8 +14,7 @@
     --line: rgba(255, 255, 255, 0.1);
     --lime: #d4ff3f;
     --blue: #6b8cff;
-    --accent: #d4ff3f;
-    --accent-hover: #6b8cff;
+    --violet: #b18cff;
     --radius: 20px;
     --max: 1100px;
     --pad: clamp(18px, 4vw, 48px);
@@ -34,6 +33,7 @@
   .eyebrow { color: var(--lime); font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 600; }
   h1 { font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -0.02em; margin: 14px 0 10px; font-weight: 800; }
   h2 { font-size: 1.35rem; margin-bottom: 4px; }
+  h3 { font-size: 0.95rem; color: var(--lime); margin-bottom: 6px; font-weight: 700; letter-spacing: 0.02em; }
   .muted { color: var(--muted); }
   .glass {
     background: linear-gradient(160deg, rgba(10,12,20,0.72), rgba(10,12,20,0.55));
@@ -56,42 +56,61 @@
   @media (max-width: 640px) { nav .links a:not(.keep) { display: none; } }
 
   .plugin { padding: clamp(26px, 4vw, 40px); margin-bottom: 22px; }
-  .plugin .head { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+  .plugin .head { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
   .plugin .icon { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; border: 1px solid var(--line); flex: none; }
   .icon.excel { color: #6ee7a0; } .icon.word { color: var(--blue); } .icon.ppt { color: #ff9d7a; }
-  .plugin ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-top: 8px; }
-  .plugin li { color: var(--muted); font-size: 0.92rem; padding-left: 22px; position: relative; }
-  .plugin li::before { content: "▸"; position: absolute; left: 4px; color: var(--lime); }
-  .plugin li b { color: var(--ink); font-weight: 600; }
+  .plugin p.lead { color: var(--muted); font-size: 0.92rem; margin-bottom: 18px; }
+  .badge { font-size: 0.7rem; padding: 3px 12px; border-radius: 999px; border: 1px solid rgba(212,255,63,0.4); color: var(--lime); }
 
-  /* ── 霓虹灯效果：彩色辉光描边 + 呼吸明暗 + 偶发闪烁，悬停增强 ── */
+  /* Excel 功能分组 */
+  .group { padding: 16px 18px; margin-top: 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,0.025); }
+  .group .items { color: var(--muted); font-size: 0.88rem; }
+  .group .items b { color: var(--ink); font-weight: 600; }
+  .sep { color: rgba(139,145,166,0.45); margin: 0 2px; }
+
+  /* Word/PPT 简介行 */
+  .brief { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 12px; }
+  .brief .plugin { margin-bottom: 0; }
+  .brief ul { list-style: none; margin-top: 10px; }
+  .brief li { color: var(--muted); font-size: 0.9rem; padding-left: 22px; position: relative; }
+  .brief li::before { content: "▸"; position: absolute; left: 4px; color: var(--lime); }
+  .brief li b { color: var(--ink); font-weight: 600; }
+
+  .note { color: var(--muted); font-size: 0.85rem; margin-top: 14px; }
+  .note b { color: var(--lime); font-weight: 600; }
+
+  /* 霓虹灯效果：悬停时闪烁增大辉光，常态无光 */
   .neon { --nr: 212; --ng: 255; --nb: 63; position: relative; }
   .neon::after {
     content: ""; position: absolute; inset: -1px; border-radius: inherit;
-    pointer-events: none; opacity: 0.6; transition: opacity .3s ease;
+    pointer-events: none; opacity: 0; transition: opacity .3s ease;
     border: 1px solid rgba(var(--nr), var(--ng), var(--nb), 0.55);
     box-shadow:
       0 0 8px rgba(var(--nr), var(--ng), var(--nb), 0.35),
       0 0 26px rgba(var(--nr), var(--ng), var(--nb), 0.18),
       inset 0 0 16px rgba(var(--nr), var(--ng), var(--nb), 0.08);
-    animation: neon-breathe 3.6s ease-in-out infinite;
   }
-  .neon:hover::after { opacity: 1; }
+  .neon:hover::after {
+    opacity: 1;
+    box-shadow:
+      0 0 14px rgba(var(--nr), var(--ng), var(--nb), 0.55),
+      0 0 52px rgba(var(--nr), var(--ng), var(--nb), 0.3),
+      inset 0 0 22px rgba(var(--nr), var(--ng), var(--nb), 0.14);
+    animation: neon-breathe 1.6s ease-in-out infinite;
+  }
   @keyframes neon-breathe {
-    0%, 100% { opacity: 0.5; }
-    46% { opacity: 0.95; }
-    48% { opacity: 0.55; }
-    52% { opacity: 0.9; }
+    0%, 100% { opacity: 0.65; }
+    46% { opacity: 1; }
+    48% { opacity: 0.5; }
+    52% { opacity: 0.95; }
   }
-  .neon-lime   { --nr: 212; --ng: 255; --nb: 63; }
   .neon-green  { --nr: 110; --ng: 231; --nb: 160; }
   .neon-blue   { --nr: 107; --ng: 140; --nb: 255; }
-  .neon-violet { --nr: 177; --ng: 140; --nb: 255; }
   .neon-orange { --nr: 255; --ng: 157; --nb: 122; }
+  .neon-violet { --nr: 177; --ng: 140; --nb: 255; }
   @media (prefers-reduced-motion: reduce) {
-    .neon::after { animation: none; opacity: 0.7; }
+    .neon:hover::after { animation: none; opacity: 0.9; }
   }
-  .badge { font-size: 0.7rem; padding: 3px 12px; border-radius: 999px; border: 1px solid rgba(212,255,63,0.4); color: var(--lime); }
 
   footer { border-top: 1px solid var(--line); padding: 30px var(--pad); text-align: center; color: var(--muted); font-size: 0.8rem; position: relative; z-index: 2; }
   footer a { color: var(--muted); text-decoration: none; }
@@ -107,7 +126,8 @@
       <a href="index.html">首页</a>
       <a href="plugins.html" class="active keep">插件详解</a>
       <a href="index.html#changelog" class="keep">更新日志</a>
-      <a href="https://gitee.com/suenty/forest-tools/releases" target="_blank" rel="noopener">下载</a>
+      <a href="index.html#download">下载</a>
+      <a href="https://gitee.com/suenty/forest-tools" target="_blank" rel="noopener">Gitee</a>
     </div>
   </div>
 </nav>
@@ -117,79 +137,174 @@
   <header style="padding-top: clamp(44px, 7vw, 88px);">
     <div class="eyebrow">Plugins</div>
     <h1>插件<span style="color:var(--lime)">详解</span></h1>
-    <p class="muted" style="max-width: 620px;">
-      安装后出现在对应 Office 的功能区，无需登录、离线可用。以下按插件列出主要功能。
+    <p class="muted" style="max-width: 680px;">
+      安装后出现在对应 Office 的功能区，无需登录、离线可用。Excel 插件是全家桶的重头戏，功能最多；Word 与 PowerPoint 插件轻量辅助。
     </p>
   </header>
 
   <section>
+
+    <!-- Excel 插件 -->
     <div class="plugin glass neon neon-green">
       <div class="head">
         <div class="icon excel">📊</div>
         <div>
-          <h2>Excel 插件 <span class="badge">审计 · 底稿</span></h2>
-          <div class="muted small" style="font-size:.8rem;">功能区：数据工具 / 底稿工具 / 身份证工具 / 右键菜单</div>
+          <h2>Excel 插件 <span class="badge">核心 · 13 个功能区 · 430+ 功能</span></h2>
+          <p class="lead" style="margin-bottom: 6px;">为审计与财务底稿而生：从取数、编底稿、做勾稽到出报告，一个功能区装下全流程。默认只显示常用功能区，其余按需在「森林交管局 → 功能开关」里一键展开。</p>
         </div>
       </div>
-      <ul>
-        <li><b>证券代码自动联想</b> —— 输入代码即时补全名称，支持 A 股市场</li>
-        <li><b>巨潮公告查询</b> —— 区间公告检索与表格导出</li>
-        <li><b>底稿合并 / 拆分</b> —— 多表汇总、按列值拆分为多文件</li>
-        <li><b>底稿披露检查</b> —— 按文件 / 文件夹批量核对披露项</li>
-        <li><b>附注智能标注</b> —— 附注定位与批量批注</li>
-        <li><b>序时账处理</b> —— 关键字识别、科目处理、输出列定制</li>
-        <li><b>借贷方分析 / 银企对账</b> —— 自动匹配与差异标记</li>
-        <li><b>抽样 / 透视 / 格式转换</b> —— 常用底稿操作一键完成</li>
-        <li><b>身份证生成与公式预览</b> —— 测试数据构造与公式速查</li>
-        <li><b>自定义右键菜单</b> —— 按个人习惯配置 Excel 右键功能</li>
-      </ul>
-    </div>
 
-    <div class="plugin glass neon neon-blue">
-      <div class="head">
-        <div class="icon word">📝</div>
-        <div>
-          <h2>Word 插件 <span class="badge">排版 · 底稿</span></h2>
-          <div class="muted small" style="font-size:.8rem;">功能区：查找替换 / 表格 / 导航</div>
+      <div class="group">
+        <h3>底稿编制（审计核心）</h3>
+        <div class="items">
+          <b>科余检查</b> 科目余额表平衡与逐科目勾稽<span class="sep">·</span>
+          <b>底稿串联</b> 自动生成索引与发生额勾稽<span class="sep">·</span>
+          <b>TB 就绪检查</b> 试算平衡项目就绪度核验<span class="sep">·</span>
+          <b>报表勾稽</b> 附注与报表差异核对<span class="sep">·</span>
+          <b>附注智能标注 / 定位批注 / 附注边框</b><span class="sep">·</span>
+          <b>检查底稿 / 提取底稿</b> 按文件或文件夹批量处理<span class="sep">·</span>
+          <b>审计报告</b> 勾选条件各导出一表<span class="sep">·</span>
+          <b>求和检查</b> 校验合计行列、揪出尾差
         </div>
       </div>
-      <ul>
-        <li><b>预制查找替换</b> —— 通配符模板库，参数化输入，分组引用（\1 \2）</li>
-        <li><b>查找 / 替换定位预览</b> —— 先预览命中再执行，支持选区与全文范围</li>
-        <li><b>表格一键格式化</b> —— 统一行高列宽、字体与边框样式</li>
-        <li><b>边框方案配置</b> —— 常用底稿表格边框一键套用</li>
-        <li><b>导航窗格大纲</b> —— 长文档结构一目了然</li>
-        <li><b>样式管理</b> —— 批量整理正文 / 表格样式</li>
-      </ul>
-    </div>
 
-    <div class="plugin glass neon neon-orange">
-      <div class="head">
-        <div class="icon ppt">📽️</div>
-        <div>
-          <h2>PowerPoint 插件 <span class="badge">演示辅助</span></h2>
-          <div class="muted small" style="font-size:.8rem;">功能区：演示工具</div>
+      <div class="group">
+        <h3>序时账与凭证</h3>
+        <div class="items">
+          <b>序时账处理</b> 多方案识别表头、统一格式，单表或整文件夹批量<span class="sep">·</span>
+          <b>银企对账</b> 流水与账按账号/金额/日期容差自动匹配<span class="sep">·</span>
+          <b>借贷方分析</b> 按科目做借贷方向分析<span class="sep">·</span>
+          <b>金额匹配</b> 为指定金额精确凑一组借贷记录<span class="sep">·</span>
+          <b>抽凭</b> 模板录入 + 随机抽样 + 多套配置留痕可复现<span class="sep">·</span>
+          <b>函证编制</b> 函证填充 / 清单 / 编号一条龙
         </div>
       </div>
-      <ul>
-        <li><b>演示辅助工具集</b> —— 幻灯片批量处理与格式整理</li>
-        <li><b>统一更新体系</b> —— 与 Excel / Word 插件共用安装与自动更新</li>
-      </ul>
+
+      <div class="group">
+        <h3>公式审计与模型体检</h3>
+        <div class="items">
+          <b>公式溯源</b> 一键染色引用链，Ctrl+1~5 逐级跳转、后退前进<span class="sep">·</span>
+          <b>依赖图</b> BFS 建图看公式网络<span class="sep">·</span>
+          <b>循环引用 / 名称校验</b><span class="sep">·</span>
+          <b>模型体检</b> 任务窗格扫描风险点、双击跳转<span class="sep">·</span>
+          <b>身份证三件套</b> 校验 / 解析输出 / 随机生成，附 SL_ 公式 UDF<span class="sep">·</span>
+          <b>证件 / 银行卡 / 手机号离线校验</b>
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>链接与工作簿管理</h3>
+        <div class="items">
+          <b>外部链接替换</b> 在线三件套 + EPPlus 离线引擎（不启动 Excel）<span class="sep">·</span>
+          <b>名称管理器清理</b> 删错误名称 / 取消隐藏 / 批注命名范围<span class="sep">·</span>
+          <b>合并多个工作簿 / 全簿替换关键字</b><span class="sep">·</span>
+          <b>多表汇总 / 按表拆分 / 按列拆分</b><span class="sep">·</span>
+          <b>批量导出</b> 全部或选中表转 PDF / 新工作簿 / CSV / 批量页面设置<span class="sep">·</span>
+          <b>格式转换</b> xls / xlsb / csv 转 xlsx
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>数据与公式工具箱</h3>
+        <div class="items">
+          <b>数据公式</b> 复制合计、表格目录、随机数据、文本处理、提取数字英文中文<span class="sep">·</span>
+          <b>格式</b> 数字 / 日期 / 金额大写互转、合并相同单元格系列<span class="sep">·</span>
+          <b>公式</b> 批量加 IFERROR / ROUND、绝对相对引用转换<span class="sep">·</span>
+          <b>筛选工具</b> 按值 / 前 N / 高级筛选输出<span class="sep">·</span>
+          <b>正则提取</b> 手机号 / 邮箱 / 网址 / 日期等
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>在线数据（模板 + 刷新）</h3>
+        <div class="items">
+          <b>巨潮财报查询</b> 四大报表在线检索，全市场证券代码联想<span class="sep">·</span>
+          <b>汇率 / LPR / 国债 / 股价 / 基金</b> 首点生成模板，再点自动刷新<span class="sep">·</span>
+          <b>高德地址</b> 地址补全与省市区街道拆分<span class="sep">·</span>
+          <b>Word 邮件合并</b> 表格数据逐行灌入 Word 模板
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>视图与效率</h3>
+        <div class="items">
+          <b>视觉集中</b> 阅读模式覆盖层高亮行列<span class="sep">·</span>
+          <b>导航窗格</b> 簿→表树形导航 + 关键字过滤<span class="sep">·</span>
+          <b>窗口重排 / 并排查看 / 同步滚动</b><span class="sep">·</span>
+          <b>剪贴板历史</b> 卡片式记录、一键置顶<span class="sep">·</span>
+          <b>贴图</b> 复制内容钉成无边框小窗悬浮对照<span class="sep">·</span>
+          <b>自定义右键菜单</b> 多方案管理、修饰键呼出
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>AI 能力</h3>
+        <div class="items">
+          <b>AI 对话窗格</b> 网页版 + OpenAI 兼容 API 双模式，内嵌 Excel 侧边栏<span class="sep">·</span>
+          <b>平台直达</b> DeepSeek / Kimi / 豆包 / ChatGPT / Claude 等一键打开<span class="sep">·</span>
+          <b>选区读取</b> 把表格读成 Markdown 喂给 AI<span class="sep">·</span>
+          <b>本地 BGE 语义匹配</b> 选区数据相似度计算，离线向量服务
+        </div>
+      </div>
+
+      <div class="group">
+        <h3>特色小工具</h3>
+        <div class="items">
+          <b>VBA 免密查看 / 文件破解</b>（自动备份）<span class="sep">·</span>
+          <b>数据转换器</b> 进制 / 颜色 / 经纬度 / 时间戳互转<span class="sep">·</span>
+          <b>密码库</b> DPAPI 加密管理底稿密码<span class="sep">·</span>
+          <b>撤销快照</b> 跨步骤安全回退<span class="sep">·</span>
+          <b>WPS 兼容</b> 一键解除加载项屏蔽<span class="sep">·</span>
+          <b>批量打印</b> Excel / PDF / Word 送打印队列<span class="sep">·</span>
+          <b>批量插图 / 护眼模式 / 定时自动保存</b>
+        </div>
+      </div>
+
+      <p class="note">💡 全插件贯穿一套 <b>模板体系</b>：序时账方案、右键菜单方案、抽凭配置库、在线数据模板、地址补全模板、文件分类模板、银企对账模板、银行日记账模板……都是「先建模板、之后一键执行」，配置自动保存。</p>
     </div>
 
-    <div class="plugin glass neon neon-violet">
+    <!-- Word / PPT 简介 -->
+    <div class="brief">
+      <div class="plugin glass neon neon-blue">
+        <div class="head">
+          <div class="icon word">📝</div>
+          <div>
+            <h2>Word 插件 <span class="badge">轻量排版</span></h2>
+            <ul>
+              <li><b>预制查找替换</b> —— 通配符模板库、参数化输入、分组引用（\1 \2），先预览再执行</li>
+              <li><b>表格格式化</b> —— 一键统一行高列宽、字体与边框</li>
+              <li><b>导航与样式</b> —— 大纲窗格、样式批量整理</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="plugin glass neon neon-orange">
+        <div class="head">
+          <div class="icon ppt">📽️</div>
+          <div>
+            <h2>PowerPoint 插件 <span class="badge">演示辅助</span></h2>
+            <ul>
+              <li><b>演示工具集</b> —— 幻灯片批量处理与格式整理</li>
+              <li>与 Excel / Word 插件共用同一套安装与自动更新</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 独立工具 -->
+    <div class="plugin glass neon neon-violet" style="margin-top: 16px;">
       <div class="head">
         <div class="icon" style="color:var(--violet)">🧰</div>
         <div>
-          <h2>独立工具 <span class="badge">随安装包部署</span></h2>
+          <h2>独立工具 <span class="badge">随安装包部署 · 不依赖 Office</span></h2>
+          <ul style="list-style:none; margin-top:10px;">
+            <li class="muted" style="font-size:0.9rem;">▸ <b style="color:var(--ink)">森林助手</b> —— 检查更新、更新日志、下载历史版本　▸ <b style="color:var(--ink)">贴图工具</b> —— 截图钉桌悬浮置顶　▸ <b style="color:var(--ink)">修复工具</b> —— VSTO 环境诊断、结束占用进程、卸载清理</li>
+          </ul>
         </div>
       </div>
-      <ul>
-        <li><b>森林助手</b> —— 检查更新、更新日志、下载历史版本</li>
-        <li><b>贴图工具</b> —— 截图钉桌悬浮置顶，对照录入利器</li>
-        <li><b>修复工具</b> —— VSTO 环境诊断、结束占用进程、卸载清理</li>
-      </ul>
     </div>
+
   </section>
 
 </div>
