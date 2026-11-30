@@ -142,33 +142,47 @@
   .card { padding: 24px; transition: transform .3s ease, border-color .3s ease; position: relative; }
   .card:hover { transform: translateY(-4px); border-color: rgba(212,255,63,0.35); }
 
-  /* ── 霓虹灯效果：彩色辉光描边 + 呼吸明暗 + 偶发闪烁，悬停增强 ── */
+  /* ── 霓虹灯效果：触碰亮起，缓慢呼吸明暗 + 光弧绕边旋转 ── */
   .neon { --nr: 212; --ng: 255; --nb: 63; position: relative; }
+  @property --neon-ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
   .neon::after {
     content: ""; position: absolute; inset: -1px; border-radius: inherit;
-    pointer-events: none; opacity: 0; transition: opacity .3s ease;
+    pointer-events: none; opacity: 0; transition: opacity .4s ease;
     border: 1px solid rgba(var(--nr), var(--ng), var(--nb), 0.55);
     box-shadow:
-      0 0 8px rgba(var(--nr), var(--ng), var(--nb), 0.35),
-      0 0 26px rgba(var(--nr), var(--ng), var(--nb), 0.18),
+      0 0 10px rgba(var(--nr), var(--ng), var(--nb), 0.35),
+      0 0 34px rgba(var(--nr), var(--ng), var(--nb), 0.18),
       inset 0 0 16px rgba(var(--nr), var(--ng), var(--nb), 0.08);
   }
-  /* 触碰才亮起：闪烁 + 辉光范围增大 */
+  .neon::before {
+    content: ""; position: absolute; inset: -2px; border-radius: inherit;
+    padding: 2px;
+    background: conic-gradient(from var(--neon-ang),
+      transparent 0deg,
+      rgba(var(--nr), var(--ng), var(--nb), 0.95) 40deg,
+      rgba(255, 255, 255, 0.85) 55deg,
+      rgba(var(--nr), var(--ng), var(--nb), 0.95) 70deg,
+      transparent 130deg);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+    opacity: 0; transition: opacity .4s ease;
+    pointer-events: none;
+  }
   .neon:hover::after {
     opacity: 1;
-    border-width: 1px;
-    box-shadow:
-      0 0 14px rgba(var(--nr), var(--ng), var(--nb), 0.55),
-      0 0 52px rgba(var(--nr), var(--ng), var(--nb), 0.3),
-      inset 0 0 22px rgba(var(--nr), var(--ng), var(--nb), 0.14);
-    animation: neon-breathe 1.6s ease-in-out infinite;
+    animation: neon-breathe 2.8s ease-in-out infinite;
+  }
+  .neon:hover::before {
+    opacity: 1;
+    animation: neon-spin 3.2s linear infinite;
   }
   @keyframes neon-breathe {
-    0%, 100% { opacity: 0.65; }
-    46% { opacity: 1; }
-    48% { opacity: 0.5; }    /* 偶发闪烁，霓虹灯管质感 */
-    52% { opacity: 0.95; }
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; }
   }
+  @keyframes neon-spin { to { --neon-ang: 360deg; } }
   .neon-lime   { --nr: 212; --ng: 255; --nb: 63; }
   .neon-green  { --nr: 110; --ng: 231; --nb: 160; }
   .neon-blue   { --nr: 107; --ng: 140; --nb: 255; }
@@ -176,7 +190,7 @@
   .neon-orange { --nr: 255; --ng: 157; --nb: 122; }
   .neon-pink   { --nr: 255; --ng: 107; --nb: 214; }
   @media (prefers-reduced-motion: reduce) {
-    .neon:hover::after { animation: none; opacity: 0.9; }
+    .neon:hover::after, .neon:hover::before { animation: none; opacity: 0.9; }
   }
   .card .icon {
     width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
@@ -349,9 +363,6 @@
       <h2>一键安装</h2>
       <p>下载安装包，双击即可完成安装——用户级部署，无需管理员权限；已安装旧版本时会自动覆盖升级，配置与数据全部保留。</p>
       <a class="btn btn-primary" id="btn-latest2" href="https://gitee.com/suenty/forest-tools/releases" target="_blank" rel="noopener">获取最新安装包</a>
-      <div class="file">
-        发布页：<a href="https://gitee.com/suenty/forest-tools/releases" target="_blank" rel="noopener">gitee.com/suenty/forest-tools/releases</a>
-      </div>
     </div>
   </section>
 
@@ -359,6 +370,7 @@
 
 <footer>
   <div class="links">
+    <a href="https://weixin.sogou.com/weixin?type=1&query=%E4%BD%A0%E5%A5%BD%E6%A3%AE%E6%9E%97" target="_blank" rel="noopener">微信公众号 · 你好森林</a>
     <a href="https://gitee.com/suenty/forest-tools" target="_blank" rel="noopener">Gitee 仓库</a>
     <a href="https://gitee.com/suenty/forest-tools/releases" target="_blank" rel="noopener">全部版本</a>
   </div>

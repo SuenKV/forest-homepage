@@ -79,37 +79,53 @@
   .note { color: var(--muted); font-size: 0.85rem; margin-top: 14px; }
   .note b { color: var(--lime); font-weight: 600; }
 
-  /* 霓虹灯效果：悬停时闪烁增大辉光，常态无光 */
+  /* 霓虹灯效果：触碰亮起，缓慢呼吸明暗 + 光弧绕边旋转 */
   .neon { --nr: 212; --ng: 255; --nb: 63; position: relative; }
+  @property --neon-ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
   .neon::after {
     content: ""; position: absolute; inset: -1px; border-radius: inherit;
-    pointer-events: none; opacity: 0; transition: opacity .3s ease;
+    pointer-events: none; opacity: 0; transition: opacity .4s ease;
     border: 1px solid rgba(var(--nr), var(--ng), var(--nb), 0.55);
     box-shadow:
-      0 0 8px rgba(var(--nr), var(--ng), var(--nb), 0.35),
-      0 0 26px rgba(var(--nr), var(--ng), var(--nb), 0.18),
+      0 0 10px rgba(var(--nr), var(--ng), var(--nb), 0.35),
+      0 0 34px rgba(var(--nr), var(--ng), var(--nb), 0.18),
       inset 0 0 16px rgba(var(--nr), var(--ng), var(--nb), 0.08);
+  }
+  .neon::before {
+    content: ""; position: absolute; inset: -2px; border-radius: inherit;
+    padding: 2px;
+    background: conic-gradient(from var(--neon-ang),
+      transparent 0deg,
+      rgba(var(--nr), var(--ng), var(--nb), 0.95) 40deg,
+      rgba(255, 255, 255, 0.85) 55deg,
+      rgba(var(--nr), var(--ng), var(--nb), 0.95) 70deg,
+      transparent 130deg);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+    opacity: 0; transition: opacity .4s ease;
+    pointer-events: none;
   }
   .neon:hover::after {
     opacity: 1;
-    box-shadow:
-      0 0 14px rgba(var(--nr), var(--ng), var(--nb), 0.55),
-      0 0 52px rgba(var(--nr), var(--ng), var(--nb), 0.3),
-      inset 0 0 22px rgba(var(--nr), var(--ng), var(--nb), 0.14);
-    animation: neon-breathe 1.6s ease-in-out infinite;
+    animation: neon-breathe 2.8s ease-in-out infinite;
+  }
+  .neon:hover::before {
+    opacity: 1;
+    animation: neon-spin 3.2s linear infinite;
   }
   @keyframes neon-breathe {
-    0%, 100% { opacity: 0.65; }
-    46% { opacity: 1; }
-    48% { opacity: 0.5; }
-    52% { opacity: 0.95; }
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; }
   }
+  @keyframes neon-spin { to { --neon-ang: 360deg; } }
   .neon-green  { --nr: 110; --ng: 231; --nb: 160; }
   .neon-blue   { --nr: 107; --ng: 140; --nb: 255; }
   .neon-orange { --nr: 255; --ng: 157; --nb: 122; }
   .neon-violet { --nr: 177; --ng: 140; --nb: 255; }
   @media (prefers-reduced-motion: reduce) {
-    .neon:hover::after { animation: none; opacity: 0.9; }
+    .neon:hover::after, .neon:hover::before { animation: none; opacity: 0.9; }
   }
 
   footer { border-top: 1px solid var(--line); padding: 30px var(--pad); text-align: center; color: var(--muted); font-size: 0.8rem; position: relative; z-index: 2; }
