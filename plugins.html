@@ -63,6 +63,34 @@
   .plugin li { color: var(--muted); font-size: 0.92rem; padding-left: 22px; position: relative; }
   .plugin li::before { content: "▸"; position: absolute; left: 4px; color: var(--lime); }
   .plugin li b { color: var(--ink); font-weight: 600; }
+
+  /* ── 霓虹灯效果：彩色辉光描边 + 呼吸明暗 + 偶发闪烁，悬停增强 ── */
+  .neon { --nr: 212; --ng: 255; --nb: 63; position: relative; }
+  .neon::after {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit;
+    pointer-events: none; opacity: 0.6; transition: opacity .3s ease;
+    border: 1px solid rgba(var(--nr), var(--ng), var(--nb), 0.55);
+    box-shadow:
+      0 0 8px rgba(var(--nr), var(--ng), var(--nb), 0.35),
+      0 0 26px rgba(var(--nr), var(--ng), var(--nb), 0.18),
+      inset 0 0 16px rgba(var(--nr), var(--ng), var(--nb), 0.08);
+    animation: neon-breathe 3.6s ease-in-out infinite;
+  }
+  .neon:hover::after { opacity: 1; }
+  @keyframes neon-breathe {
+    0%, 100% { opacity: 0.5; }
+    46% { opacity: 0.95; }
+    48% { opacity: 0.55; }
+    52% { opacity: 0.9; }
+  }
+  .neon-lime   { --nr: 212; --ng: 255; --nb: 63; }
+  .neon-green  { --nr: 110; --ng: 231; --nb: 160; }
+  .neon-blue   { --nr: 107; --ng: 140; --nb: 255; }
+  .neon-violet { --nr: 177; --ng: 140; --nb: 255; }
+  .neon-orange { --nr: 255; --ng: 157; --nb: 122; }
+  @media (prefers-reduced-motion: reduce) {
+    .neon::after { animation: none; opacity: 0.7; }
+  }
   .badge { font-size: 0.7rem; padding: 3px 12px; border-radius: 999px; border: 1px solid rgba(212,255,63,0.4); color: var(--lime); }
 
   footer { border-top: 1px solid var(--line); padding: 30px var(--pad); text-align: center; color: var(--muted); font-size: 0.8rem; position: relative; z-index: 2; }
@@ -95,7 +123,7 @@
   </header>
 
   <section>
-    <div class="plugin glass">
+    <div class="plugin glass neon neon-green">
       <div class="head">
         <div class="icon excel">📊</div>
         <div>
@@ -117,7 +145,7 @@
       </ul>
     </div>
 
-    <div class="plugin glass">
+    <div class="plugin glass neon neon-blue">
       <div class="head">
         <div class="icon word">📝</div>
         <div>
@@ -135,7 +163,7 @@
       </ul>
     </div>
 
-    <div class="plugin glass">
+    <div class="plugin glass neon neon-orange">
       <div class="head">
         <div class="icon ppt">📽️</div>
         <div>
@@ -149,7 +177,7 @@
       </ul>
     </div>
 
-    <div class="plugin glass">
+    <div class="plugin glass neon neon-violet">
       <div class="head">
         <div class="icon" style="color:var(--violet)">🧰</div>
         <div>
