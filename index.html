@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#05060a" />
+<meta name="description" content="森林工具包 · Excel / Word / PowerPoint 三插件与独立工具的一体化套件，一键安装、自动更新" />
+<title>森林工具包 · Forest Toolkit</title>
+<style>
+  :root {
+    --bg: #05060a;
+    --bg-2: #0a0c14;
+    --ink: #f2f4f8;
+    --muted: #8b91a6;
+    --line: rgba(255, 255, 255, 0.1);
+    --lime: #d4ff3f;
+    --blue: #6b8cff;
+    --violet: #b18cff;
+    --radius: 20px;
+    --max: 1200px;
+    --pad: clamp(18px, 4vw, 48px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+      'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 800px at 82% -12%, rgba(107, 140, 255, 0.18), transparent 60%),
+      radial-gradient(900px 700px at -8% 28%, rgba(212, 255, 63, 0.09), transparent 60%),
+      var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+  .muted { color: var(--muted); }
+  .eyebrow {
+    color: var(--lime);
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  /* ── 3D 拼接画布 + 噪点纹理（源自 sun-homepage）── */
+  .stitch-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .stitch-canvas canvas { display: block; }
+  .grain {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    opacity: 0.05; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ── 玻璃卡片与按钮 ── */
+  .glass {
+    background: linear-gradient(160deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    backdrop-filter: blur(16px) saturate(120%);
+    -webkit-backdrop-filter: blur(16px) saturate(120%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 30px 60px -40px rgba(0,0,0,0.9);
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px 26px; border-radius: 999px; border: 1px solid transparent;
+    font: inherit; font-weight: 600; font-size: 0.92rem; cursor: pointer;
+    text-decoration: none; transition: transform .25s ease, box-shadow .25s ease,
+      border-color .25s ease, color .25s ease, background .25s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary {
+    background: var(--lime); color: #101208;
+    box-shadow: 0 10px 30px -10px rgba(212,255,63,0.5);
+  }
+  .btn-primary:hover { box-shadow: 0 16px 40px -12px rgba(212,255,63,0.6); }
+  .btn-ghost { border-color: var(--line); color: var(--ink); background: rgba(255,255,255,0.03); }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.28); }
+
+  /* ── 布局 ── */
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); position: relative; z-index: 2; }
+  section { padding: clamp(56px, 9vw, 110px) 0; }
+
+  /* ── 导航 ── */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: rgba(5, 6, 10, 0.72);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .inner {
+    max-width: var(--max); margin: 0 auto; padding: 14px var(--pad);
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.04em; }
+  .logo-mark {
+    width: 30px; height: 30px; border-radius: 9px; flex: none;
+    background: linear-gradient(135deg, var(--lime), rgba(107,140,255,0.9));
+    display: grid; place-items: center; color: #101208; font-size: 15px; font-weight: 800;
+  }
+  nav .links { display: flex; align-items: center; gap: 22px; font-size: 0.9rem; }
+  nav .links a { color: var(--muted); text-decoration: none; transition: color .2s; }
+  nav .links a:hover { color: var(--ink); }
+  .lunar-chip {
+    font-size: 0.74rem; color: var(--muted); white-space: nowrap;
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+    background: rgba(255,255,255,0.03);
+  }
+  .lunar-chip b { color: var(--lime); font-weight: 600; }
+  @media (max-width: 860px) { nav .links .hide-m { display: none; } }
+  @media (max-width: 640px) { nav .links { display: none; } }
+
+  /* ── Hero ── */
+  .hero { padding-top: clamp(64px, 10vw, 120px); padding-bottom: clamp(40px, 6vw, 72px); }
+  .hero h1 {
+    font-size: clamp(2.4rem, 6.5vw, 4.6rem);
+    line-height: 1.08; letter-spacing: -0.02em; margin: 18px 0 16px; font-weight: 800;
+  }
+  .hero h1 .hl { color: var(--lime); }
+  .hero p.lead { max-width: 640px; color: var(--muted); font-size: 1.05rem; }
+  .hero .cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+
+  /* ── 指标条 ── */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 44px; }
+  @media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat { padding: 18px 20px; }
+  .stat b { font-size: 1.5rem; display: block; letter-spacing: -0.01em; }
+  .stat span { color: var(--muted); font-size: 0.82rem; }
+
+  /* ── 分区标题 ── */
+  h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); letter-spacing: -0.01em; margin: 10px 0 8px; }
+  .sec-head { margin-bottom: 34px; }
+  .sec-head p { color: var(--muted); max-width: 620px; }
+
+  /* ── 插件 / 工具卡片 ── */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 920px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  .card { padding: 24px; transition: transform .3s ease, border-color .3s ease; position: relative; overflow: hidden; }
+  .card:hover { transform: translateY(-4px); border-color: rgba(212,255,63,0.35); }
+  .card .icon {
+    width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+    font-size: 20px; margin-bottom: 14px; border: 1px solid var(--line);
+    background: linear-gradient(160deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+  }
+  .card h3 { font-size: 1.02rem; margin-bottom: 6px; }
+  .card p { color: var(--muted); font-size: 0.88rem; }
+  .card .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .tag {
+    font-size: 0.7rem; padding: 3px 10px; border-radius: 999px;
+    border: 1px solid var(--line); color: var(--muted);
+  }
+  .tag.lime { color: var(--lime); border-color: rgba(212,255,63,0.4); }
+  .icon.excel { color: #6ee7a0; } .icon.word { color: var(--blue); } .icon.ppt { color: #ff9d7a; }
+  .icon.tool { color: var(--violet); }
+
+  /* ── 更新日志 ── */
+  .timeline { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
+  .log { display: flex; gap: 18px; padding: 18px 22px; align-items: flex-start; }
+  .log .ver {
+    flex: none; font-weight: 700; color: var(--lime); font-size: 0.95rem;
+    min-width: 76px; padding-top: 2px;
+  }
+  .log .body { color: var(--muted); font-size: 0.9rem; }
+  .log .date { font-size: 0.76rem; color: rgba(139,145,166,0.7); margin-bottom: 4px; }
+  .log.latest { border-color: rgba(212,255,63,0.35); }
+  .log.latest .badge {
+    display: inline-block; font-size: 0.66rem; color: #101208; background: var(--lime);
+    border-radius: 999px; padding: 1px 8px; margin-left: 8px; font-weight: 700; vertical-align: 2px;
+  }
+
+  /* ── 下载区 ── */
+  .download { text-align: center; }
+  .download .panel { padding: clamp(32px, 5vw, 56px); }
+  .download h2 { margin-bottom: 10px; }
+  .download p { color: var(--muted); max-width: 560px; margin: 0 auto 28px; }
+  .download .file { margin-top: 22px; color: var(--muted); font-size: 0.8rem; }
+  .download .file a { color: var(--blue); text-decoration: none; }
+  .download .file a:hover { text-decoration: underline; }
+
+  /* ── 页脚 ── */
+  footer {
+    border-top: 1px solid var(--line); padding: 34px var(--pad);
+    text-align: center; color: var(--muted); font-size: 0.8rem;
+    position: relative; z-index: 2;
+  }
+  footer .links { display: flex; justify-content: center; gap: 20px; margin-bottom: 10px; }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+
+  /* ── 入场动画 ── */
+  .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.on { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+<div class="stitch-canvas" aria-hidden="true"></div>
+<div class="grain"></div>
+
+<nav>
+  <div class="inner">
+    <div class="logo"><span class="logo-mark">森</span>森林工具包</div>
+    <div class="links">
+      <a href="#plugins">插件</a>
+      <a href="#tools" class="hide-m">独立工具</a>
+      <a href="#changelog" class="hide-m">更新日志</a>
+      <a href="#download">下载</a>
+      <a href="https://gitee.com/suenty/forest-tools" target="_blank" rel="noopener">Gitee</a>
+      <span class="lunar-chip" id="lunar-chip" style="display:none"></span>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- Hero -->
+  <header class="hero" id="hero">
+    <div class="eyebrow reveal">Forest Toolkit · 免费 · 非商业使用</div>
+    <h1 class="reveal">财务人的 Office<br /><span class="hl">效率插件全家桶</span></h1>
+    <p class="lead reveal">
+      一体化安装 Excel / Word / PowerPoint 三大插件与三款独立工具，
+      用户级安装无需管理员权限，内置自动更新与一键修复。
+    </p>
+    <div class="cta reveal">
+      <a class="btn btn-primary" id="btn-latest" href="https://gitee.com/suenty/forest-tools/releases" target="_blank" rel="noopener">下载最新版 <span id="btn-ver">v1.0.2</span></a>
+      <a class="btn btn-ghost" href="https://gitee.com/suenty/forest-tools" target="_blank" rel="noopener">查看源码仓库</a>
+    </div>
+
+    <div class="stats reveal">
+      <div class="stat glass"><b id="stat-ver">1.0.2</b><span>当前版本</span></div>
+      <div class="stat glass"><b>3 + 3</b><span>插件与独立工具</span></div>
+      <div class="stat glass"><b>自动更新</b><span>森林助手托管</span></div>
+      <div class="stat glass"><b>¥0</b><span>免费·非商业许可</span></div>
+    </div>
+  </header>
+
+  <!-- 插件 -->
+  <section id="plugins">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Plugins</div>
+      <h2>三大 Office 插件</h2>
+      <p>安装后出现在对应 Office 的功能区里，开箱即用。</p>
+    </div>
+    <div class="grid">
+      <div class="card glass reveal">
+        <div class="icon excel">📊</div>
+        <h3>Excel 插件</h3>
+        <p>证券代码自动联想、巨潮公告查询、底稿处理（拆分合并 / 披露检查 / 附注标注）、序时账处理、借贷方分析、银企对账、抽样、透视表等。</p>
+        <div class="tags"><span class="tag lime">底稿</span><span class="tag">审计</span><span class="tag">证券数据</span></div>
+      </div>
+      <div class="card glass reveal">
+        <div class="icon word">📝</div>
+        <h3>Word 插件</h3>
+        <p>预制通配符查找替换、表格一键格式化与边框配置、导航窗格大纲、样式管理，长文档与底稿排版利器。</p>
+        <div class="tags"><span class="tag lime">排版</span><span class="tag">表格</span></div>
+      </div>
+      <div class="card glass reveal">
+        <div class="icon ppt">📽️</div>
+        <h3>PowerPoint 插件</h3>
+        <p>演示文稿辅助工具集，与 Excel / Word 插件共用同一套安装与更新体系。</p>
+        <div class="tags"><span class="tag lime">演示</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 独立工具 -->
+  <section id="tools">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Standalone Tools</div>
+      <h2>独立工具</h2>
+      <p>随安装包一并部署，不依赖 Office 也能运行。</p>
+    </div>
+    <div class="grid">
+      <div class="card glass reveal">
+        <div class="icon tool">🌲</div>
+        <h3>森林助手</h3>
+        <p>套件中枢：检查更新、查看更新日志并下载任意历史版本、版本号与工具包统一管理。</p>
+        <div class="tags"><span class="tag lime">更新</span><span class="tag">更新日志</span></div>
+      </div>
+      <div class="card glass reveal">
+        <div class="icon tool">📌</div>
+        <h3>贴图工具</h3>
+        <p>截图后钉在桌面上悬浮置顶，对照录入、翻页比对的经典工作流。</p>
+        <div class="tags"><span class="tag lime">截图</span><span class="tag">置顶</span></div>
+      </div>
+      <div class="card glass reveal">
+        <div class="icon tool">🛠️</div>
+        <h3>修复工具</h3>
+        <p>VSTO 环境诊断与一键修复，可检测并直接结束占用的 Office / WPS 进程，卸载清理一步到位。</p>
+        <div class="tags"><span class="tag lime">修复</span><span class="tag">进程管理</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 更新日志 -->
+  <section id="changelog">
+    <div class="sec-head reveal">
+      <div class="eyebrow">Changelog</div>
+      <h2>更新日志</h2>
+      <p class="muted small">与 Gitee 仓库 manifest.json 实时同步；加载失败时显示内置快照。</p>
+    </div>
+    <div class="timeline" id="log-list"></div>
+  </section>
+
+  <!-- 下载 -->
+  <section id="download">
+    <div class="panel glass download reveal">
+      <div class="eyebrow">Download</div>
+      <h2>一键安装</h2>
+      <p>下载安装包，双击即可完成安装——用户级部署，无需管理员权限；已安装旧版本时会自动覆盖升级，配置与数据全部保留。</p>
+      <a class="btn btn-primary" id="btn-latest2" href="https://gitee.com/suenty/forest-tools/releases" target="_blank" rel="noopener">获取最新安装包</a>
+      <div class="file">
+        发布页：<a href="https://gitee.com/suenty/forest-tools/releases" target="_blank" rel="noopener">gitee.com/suenty/forest-tools/releases</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="links">
+    <a href="https://gitee.com/suenty/forest-tools" target="_blank" rel="noopener">Gitee 仓库</a>
+    <a href="https://gitee.com/suenty/forest-tools/releases" target="_blank" rel="noopener">全部版本</a>
+  </div>
+  <div>免费·非商业使用许可 · © 2026 森林 · Forest Toolkit</div>
+</footer>
+
+<script>
+  // ── 内置兜底数据（manifest 拉取失败时展示）──
+  var FALLBACK = {
+    version: "1.0.2",
+    note: "森林助手更新日志支持查看并下载历史版本；版本号与工具包统一（单源管理）；统一免费·非商业许可声明",
+    history: [
+      { version: "1.0.2", date: "2026-11-30", note: "森林助手更新日志支持查看并下载历史版本；版本号与工具包统一（单源管理）；统一免费·非商业许可声明" },
+      { version: "1.0.1", date: "2026-11-30", note: "更新体系重整：更新日志支持查看并下载历史版本；下载通道加固（Gitee API + Release 附件直链）" },
+      { version: "1.0.0", date: "2026-11-30", note: "初始发布版本：三插件一体化安装（证券联想、巨潮查询、贴图/修复工具、森林助手）" }
+    ]
+  };
+  var MANIFEST_URL = "https://gitee.com/suenty/forest-tools/raw/master/update/manifest.json";
+  var RELEASE_BASE = "https://gitee.com/suenty/forest-tools/releases/download/v";
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  function render(data) {
+    var list = document.getElementById("log-list");
+    var items = [];
+    if (data.version) items.push({ version: data.version, date: "", note: data.note || "最新发布版本" });
+    (data.history || []).forEach(function (h) { items.push(h); });
+    list.innerHTML = items.map(function (h, i) {
+      var ver = esc(h.version);
+      return '<div class="log glass' + (i === 0 ? ' latest' : '') + '">' +
+        '<div class="ver">' + ver + (i === 0 ? '<span class="badge">最新</span>' : '') + '</div>' +
+        '<div class="body"><div class="date">' + esc(h.date || "") + '</div>' + esc(h.note || h.说明 || "") +
+        '　<a href="' + RELEASE_BASE + encodeURIComponent(ver) + '/" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none">查看该版本 →</a></div>' +
+        '</div>';
+    }).join("");
+    if (data.version) {
+      document.getElementById("stat-ver").textContent = data.version;
+      document.getElementById("btn-ver").textContent = "v" + data.version;
+      var 直链 = RELEASE_BASE + encodeURIComponent(data.version) + "/森林工具包" + data.version + ".exe";
+      document.getElementById("btn-latest").href = 直链;
+    }
+  }
+
+  render(FALLBACK);
+  fetch(MANIFEST_URL, { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+    .then(render)
+    .catch(function () { /* 保持内置快照 */ });
+
+  // ── 入场动画 ──
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+
+  // ── 农历日期芯片（lunar-javascript CDN；加载失败自动隐藏）──
+  (function () {
+    var chip = document.getElementById("lunar-chip");
+    function show() {
+      try {
+        var Solar = window.Solar || (window.lunar && window.lunar.Solar);
+        if (!Solar) return;
+        var s = Solar.fromDate(new Date());
+        var l = s.getLunar();
+        chip.innerHTML = "<b>" + l.getYearInGanZhi() + "年</b> " +
+          l.getMonthInChinese() + "月" + l.getDayInChinese() +
+          (l.getJieQi() ? " · " + l.getJieQi() : "");
+        chip.style.display = "";
+      } catch (e) { chip.style.display = "none"; }
+    }
+    if (window.Solar) { show(); return; }
+    var sc = document.createElement("script");
+    sc.src = "https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.3/lunar.js";
+    sc.onload = show;
+    sc.onerror = function () { chip.style.display = "none"; };
+    document.head.appendChild(sc);
+  })();
+
+  // ── 3D 拼接开场（移植自 sun-homepage StitchScene：three.js CDN，失败则静默跳过）──
+  (function () {
+    var host = document.querySelector(".stitch-canvas");
+    if (!host) return;
+
+    function loadScript(src, ok, fail) {
+      var s = document.createElement("script");
+      s.src = src; s.onload = ok; s.onerror = fail;
+      document.head.appendChild(s);
+    }
+
+    function boot(THREE) {
+      var renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+      } catch (e) { return; }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      host.appendChild(renderer.domElement);
+
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
+      camera.position.set(0, 0, 26);
+
+      var group = new THREE.Group();
+      scene.add(group);
+
+      // 二十面体线框：从"散落"状态随滚动拼合成形
+      var base = new THREE.IcosahedronGeometry(7.4, 2);
+      var wire = new THREE.WireframeGeometry(base);
+      base.dispose();
+
+      var src = wire.attributes.position.array;
+      var vertexCount = src.length / 3;
+      var segCount = vertexCount / 2;
+      var scattered = new Float32Array(src.length);
+      for (var i = 0; i < vertexCount; i++) {
+        var r = 22 + Math.random() * 34;
+        var theta = Math.random() * Math.PI * 2;
+        var phi = Math.acos(2 * Math.random() - 1);
+        scattered[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        scattered[i * 3 + 1] = r * Math.cos(phi);
+        scattered[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta) - 12;
+      }
+
+      var colors = new Float32Array(src.length);
+      var lime = new THREE.Color("#d4ff3f");
+      var blue = new THREE.Color("#6b8cff");
+      for (i = 0; i < vertexCount; i++) {
+        var c = lime.clone().lerp(blue, Math.random());
+        colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+      }
+
+      var geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(src.length), 3));
+      geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+      var mat = new THREE.LineBasicMaterial({
+        vertexColors: true, transparent: true, opacity: 0.22,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      group.add(new THREE.LineSegments(geo, mat));
+
+      // 星尘背景
+      var starCount = 900;
+      var starPos = new Float32Array(starCount * 3);
+      for (i = 0; i < starCount; i++) {
+        starPos[i * 3] = (Math.random() - 0.5) * 100;
+        starPos[i * 3 + 1] = (Math.random() - 0.5) * 64;
+        starPos[i * 3 + 2] = (Math.random() - 0.5) * 70 - 12;
+      }
+      var starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+      var stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
+        color: 0x9aa4ff, size: 0.09, transparent: true, opacity: 0.6,
+        depthWrite: false, blending: THREE.AdditiveBlending
+      }));
+      scene.add(stars);
+
+      var delays = new Float32Array(segCount);
+      for (i = 0; i < segCount; i++) delays[i] = Math.random() * 0.55;
+
+      // 滚动进度：滚过首屏高度时线框逐渐拼合
+      function targetProgress() {
+        var hero = document.getElementById("hero");
+        if (!hero) return 0;
+        var total = hero.offsetHeight * 0.9 || 600;
+        return Math.min(1, Math.max(0, window.scrollY / total));
+      }
+
+      var mouse = { x: 0, y: 0 };
+      window.addEventListener("pointermove", function (e) {
+        mouse.x = e.clientX / window.innerWidth - 0.5;
+        mouse.y = e.clientY / window.innerHeight - 0.5;
+      }, { passive: true });
+      window.addEventListener("resize", function () {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      var clock = new THREE.Clock();
+      var smooth = 0;
+      (function animate() {
+        requestAnimationFrame(animate);
+        var t = clock.getElapsedTime();
+        smooth += (targetProgress() - smooth) * 0.055;
+        var p = Math.min(1, Math.max(0, smooth));
+        var arr = geo.attributes.position.array;
+        for (var j = 0; j < segCount; j++) {
+          var d = delays[j];
+          var lp = (p - d) / (1 - d || 1);
+          lp = lp < 0 ? 0 : lp > 1 ? 1 : lp;
+          var e = lp * lp * (3 - 2 * lp);
+          for (var k = 0; k < 2; k++) {
+            var o = (j * 2 + k) * 3;
+            arr[o] = scattered[o] + (src[o] - scattered[o]) * e;
+            arr[o + 1] = scattered[o + 1] + (src[o + 1] - scattered[o + 1]) * e;
+            arr[o + 2] = scattered[o + 2] + (src[o + 2] - scattered[o + 2]) * e;
+          }
+        }
+        geo.attributes.position.needsUpdate = true;
+        group.rotation.y = t * 0.07 + p * Math.PI * 1.3 + mouse.x * 0.5;
+        group.rotation.x = Math.sin(t * 0.2) * 0.12 + mouse.y * 0.35;
+        group.scale.setScalar(0.78 + p * 0.32 + Math.sin(t * 0.6) * 0.01);
+        stars.rotation.y = t * 0.02;
+        mat.opacity = 0.22 + p * 0.62;
+        camera.position.z = 26 - p * 5;
+        camera.lookAt(0, 0, 0);
+        renderer.render(scene, camera);
+      })();
+    }
+
+    // three.js CDN 双源：jsdelivr 失败换 unpkg，都失败则页面正常降级
+    function tryThree(urls, i) {
+      if (i >= urls.length) return;
+      if (window.THREE) { boot(window.THREE); return; }
+      loadScript(urls[i], function () { boot(window.THREE); }, function () { tryThree(urls, i + 1); });
+    }
+    tryThree([
+      "https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js",
+      "https://unpkg.com/three@0.152.2/build/three.min.js"
+    ], 0);
+  })();
+</script>
+</body>
+</html>
