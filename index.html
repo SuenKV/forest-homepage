@@ -340,7 +340,8 @@
     ]
   };
   var MANIFEST_URL = "https://gitee.com/suenty/forest-tools/raw/master/update/manifest.json";
-  var RELEASE_BASE = "https://gitee.com/suenty/forest-tools/releases/download/v";
+  var RELEASE_BASE = "https://gitee.com/suenty/forest-tools/releases/tag/v";   // 各版本发布页
+  var DOWNLOAD_BASE = "https://gitee.com/suenty/forest-tools/releases/download/v"; // 安装包附件直链
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
@@ -358,13 +359,13 @@
       return '<div class="log glass' + (i === 0 ? ' latest' : '') + '">' +
         '<div class="ver">' + ver + (i === 0 ? '<span class="badge">最新</span>' : '') + '</div>' +
         '<div class="body"><div class="date">' + esc(h.date || "") + '</div>' + esc(h.note || h.说明 || "") +
-        '　<a href="' + RELEASE_BASE + encodeURIComponent(ver) + '/" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none">查看该版本 →</a></div>' +
+        '　<a href="' + RELEASE_BASE + encodeURIComponent(ver) + '" target="_blank" rel="noopener" style="color:var(--blue);text-decoration:none">查看该版本 →</a></div>' +
         '</div>';
     }).join("");
     if (data.version) {
       document.getElementById("stat-ver").textContent = data.version;
       document.getElementById("btn-ver").textContent = "v" + data.version;
-      var 直链 = RELEASE_BASE + encodeURIComponent(data.version) + "/森林工具包" + data.version + ".exe";
+      var 直链 = DOWNLOAD_BASE + encodeURIComponent(data.version) + "/森林工具包" + data.version + ".exe";
       document.getElementById("btn-latest").href = 直链;
     }
   }
