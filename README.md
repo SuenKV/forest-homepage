@@ -1,5 +1,7 @@
 ﻿# 森林工具包
 
+**在线主页：** https://suenkv.github.io/forest-homepage/
+
 面向财务与审计工作的 Office 效率套件，一体化安装、自动更新、免费·非商业使用。
 
 ## 三大 Office 插件

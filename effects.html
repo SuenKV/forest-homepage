@@ -4,8 +4,8 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#05060a" />
-<meta name="description" content="森林工具包 · 特效实验室：14 种动态背景与交互动效实时演示" />
-<title>特效实验室 · 森林工具包</title>
+<meta name="description" content="森林工具包 · 动态背景切换与界面特效演示" />
+<title>特效 · 森林工具包</title>
 <link rel="stylesheet" href="assets/motion.css" />
 <link rel="stylesheet" href="assets/effects.css" />
 <style>
@@ -17,8 +17,8 @@
     --lime: #d4ff3f;
     --blue: #6b8cff;
     --violet: #b18cff;
-    --accent: #d4ff3f;        /* 特效引擎主色（柠檬） */
-    --accent-hover: #6b8cff;  /* 特效引擎副色（蓝） */
+    --accent: #d4ff3f;
+    --accent-hover: #6b8cff;
     --radius: 20px;
     --max: 1200px;
     --pad: clamp(18px, 4vw, 48px);
@@ -37,10 +37,10 @@
   }
   a { color: inherit; }
   .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); position: relative; z-index: 2; }
-  section { padding: clamp(40px, 6vw, 72px) 0; }
+  section { padding: clamp(36px, 5vw, 64px) 0; }
   .eyebrow { color: var(--lime); font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 600; }
-  h1 { font-size: clamp(2rem, 5vw, 3.4rem); letter-spacing: -0.02em; margin: 14px 0 10px; font-weight: 800; }
-  h2 { font-size: clamp(1.3rem, 2.6vw, 1.8rem); margin: 10px 0 8px; }
+  h1 { font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -0.02em; margin: 14px 0 10px; font-weight: 800; }
+  h2 { font-size: 1.25rem; margin: 10px 0 6px; }
   .muted { color: var(--muted); }
   .glass {
     background: linear-gradient(160deg, rgba(10,12,20,0.72), rgba(10,12,20,0.55));
@@ -64,7 +64,7 @@
   nav .links a.active { color: var(--lime); font-weight: 600; }
   @media (max-width: 640px) { nav .links a:not(.keep) { display: none; } }
 
-  /* 控制条 */
+  /* ── 背景切换 ── */
   .control { padding: 18px 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
   .control label { font-size: 0.9rem; color: var(--muted); }
   #background-select {
@@ -73,8 +73,6 @@
     cursor: pointer; outline: none; min-width: 200px;
   }
   #background-select option { background: #0a0c14; color: var(--ink); }
-
-  /* 效果卡片 */
   .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 18px; }
   .chip {
     padding: 14px 16px; cursor: pointer; transition: border-color .25s, transform .25s, background .25s;
@@ -85,21 +83,79 @@
   .chip b { display: block; font-size: 0.92rem; }
   .chip span { font-size: 0.76rem; color: var(--muted); }
 
-  .demo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 18px; }
-  .demo-card { padding: 26px 24px; }
+  /* ── 按钮触碰特效 ── */
+  .btn-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 18px; }
+  .btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 26px; border-radius: 999px; border: 1px solid var(--line);
+    font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    background: rgba(255,255,255,0.04); color: var(--ink);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, color .25s ease;
+  }
+  /* 流光扫过 */
+  .btn-shine { overflow: hidden; }
+  .btn-shine::after {
+    content: ""; position: absolute; top: 0; left: -130%; width: 55%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.4), transparent);
+    transform: skewX(-20deg); transition: left .55s ease; pointer-events: none;
+  }
+  .btn-shine:hover::after { left: 150%; }
+  /* 底色填充滑入 */
+  .btn-fill { overflow: hidden; border-color: rgba(212,255,63,0.55); color: var(--lime); z-index: 0; }
+  .btn-fill::before {
+    content: ""; position: absolute; inset: 0; background: var(--lime);
+    transform: scaleX(0); transform-origin: left; transition: transform .3s ease; z-index: -1;
+  }
+  .btn-fill:hover { color: #101208; }
+  .btn-fill:hover::before { transform: scaleX(1); }
+  /* 辉光外扩 */
+  .btn-glow:hover {
+    transform: translateY(-2px);
+    border-color: rgba(212,255,63,0.65);
+    box-shadow: 0 0 0 1px rgba(212,255,63,0.3), 0 8px 30px -6px rgba(212,255,63,0.45);
+  }
+  /* 磁性跟随（motion.js）*/
+  .btn-primary { background: var(--lime); color: #101208; border-color: transparent; box-shadow: 0 10px 30px -10px rgba(212,255,63,0.5); }
+
+  /* ── 卡片触碰特效 ── */
+  .demo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 18px; }
+  .demo-card { padding: 26px 24px; transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease; }
   .demo-card h3 { font-size: 1rem; margin-bottom: 6px; }
   .demo-card p { color: var(--muted); font-size: 0.86rem; }
-
-  .shimmer-line { font-size: clamp(1.6rem, 3.6vw, 2.4rem); font-weight: 800; letter-spacing: -0.01em; }
-  .glitch-line { font-size: clamp(1.6rem, 3.6vw, 2.4rem); font-weight: 800; }
-
-  .btn {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 12px 24px; border-radius: 999px; border: 1px solid var(--line);
-    font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer;
-    text-decoration: none; background: rgba(255,255,255,0.04); color: var(--ink);
+  .hover-lift:hover {
+    transform: translateY(-6px);
+    border-color: rgba(212,255,63,0.45);
+    box-shadow: 0 24px 48px -24px rgba(0,0,0,0.9);
   }
-  .btn-primary { background: var(--lime); color: #101208; border-color: transparent; box-shadow: 0 10px 30px -10px rgba(212,255,63,0.5); }
+  .hover-glow:hover {
+    box-shadow: 0 0 0 1px rgba(212,255,63,0.35), 0 12px 44px -14px rgba(212,255,63,0.3);
+    border-color: rgba(212,255,63,0.5);
+  }
+
+  /* ── 抽屉效果 ── */
+  .drawer-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 18px; }
+  .drawer-wrap { position: fixed; inset: 0; z-index: 50; pointer-events: none; visibility: hidden; transition: visibility 0s .4s; }
+  .drawer-wrap.open { pointer-events: auto; visibility: visible; transition-delay: 0s; }
+  .drawer-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); opacity: 0; transition: opacity .35s ease; }
+  .drawer-wrap.open .drawer-backdrop { opacity: 1; }
+  .drawer {
+    position: absolute; background: #0a0c14; padding: 26px 24px;
+    display: flex; flex-direction: column; gap: 14px;
+    transition: transform .4s cubic-bezier(.22, 1, .36, 1);
+  }
+  .drawer h3 { font-size: 1.05rem; }
+  .drawer p { color: var(--muted); font-size: 0.88rem; }
+  .drawer-close { align-self: flex-end; background: none; border: none; color: var(--muted); font-size: 1.4rem; cursor: pointer; line-height: 1; padding: 4px 8px; border-radius: 8px; transition: color .2s, background .2s; }
+  .drawer-close:hover { color: var(--ink); background: rgba(255,255,255,0.06); }
+  /* 左侧抽屉 */
+  .drawer.left { top: 0; bottom: 0; left: 0; width: min(320px, 84vw); border-right: 1px solid var(--line); transform: translateX(-100%); }
+  /* 右侧抽屉 */
+  .drawer.right { top: 0; bottom: 0; right: 0; width: min(320px, 84vw); border-left: 1px solid var(--line); transform: translateX(100%); }
+  /* 底部抽屉 */
+  .drawer.bottom { left: 0; right: 0; bottom: 0; top: auto; height: 42vh; border-top: 1px solid var(--line); border-radius: 20px 20px 0 0; transform: translateY(100%); }
+  .drawer-wrap.open .drawer.left { transform: none; }
+  .drawer-wrap.open .drawer.right { transform: none; }
+  .drawer-wrap.open .drawer.bottom { transform: none; }
 
   footer { border-top: 1px solid var(--line); padding: 30px var(--pad); text-align: center; color: var(--muted); font-size: 0.8rem; position: relative; z-index: 2; }
   footer a { color: var(--muted); text-decoration: none; }
@@ -113,7 +169,7 @@
     <a class="logo" href="index.html"><span class="logo-mark">森</span>森林工具包</a>
     <div class="links">
       <a href="index.html">首页</a>
-      <a href="effects.html" class="active keep">特效实验室</a>
+      <a href="effects.html" class="active keep">特效</a>
       <a href="plugins.html">插件详解</a>
       <a href="index.html#changelog" class="keep">更新日志</a>
       <a href="https://gitee.com/suenty/forest-tools/releases" target="_blank" rel="noopener">下载</a>
@@ -124,10 +180,10 @@
 <div class="wrap">
 
   <header style="padding-top: clamp(44px, 7vw, 88px);">
-    <div class="eyebrow">Effects Lab</div>
-    <h1>特效<span style="color:var(--lime)">实验室</span></h1>
+    <div class="eyebrow">Effects</div>
+    <h1>界面<span style="color:var(--lime)">特效</span></h1>
     <p class="muted" style="max-width: 620px;">
-      实时切换 14 种动态背景与多种交互动效。以下所有效果均为纯前端 Canvas / CSS 实现，随本页一并开源。
+      动态背景随心切换，下面还有按钮、卡片与抽屉等界面特效的实际演示。
     </p>
 
     <div class="glass control" style="margin-top: 30px;">
@@ -155,41 +211,90 @@
     <div class="chips" id="chips"></div>
   </header>
 
-  <!-- 交互动效演示 -->
-  <section id="motion">
-    <div class="eyebrow">Motion</div>
-    <h2>交互动效演示</h2>
-    <p class="muted">鼠标悬停 / 点击下面的卡片与按钮，体验真实交互反馈。</p>
+  <!-- 按钮触碰特效 -->
+  <section id="buttons">
+    <div class="eyebrow">Buttons</div>
+    <h2>按钮触碰特效</h2>
+    <p class="muted">把鼠标移上去 / 点一下，感受不同的悬停反馈。</p>
+    <div class="btn-row">
+      <button class="btn btn-primary fx-magnetic" id="toast-btn">磁性按钮（靠近会被吸引）</button>
+      <button class="btn btn-shine">流光扫过</button>
+      <button class="btn btn-fill">底色填充滑入</button>
+      <button class="btn btn-glow">辉光外扩</button>
+      <button class="btn fx-ripple" style="overflow:hidden;">点击涟漪</button>
+    </div>
+  </section>
 
+  <!-- 卡片触碰特效 -->
+  <section id="cards">
+    <div class="eyebrow">Cards</div>
+    <h2>卡片 / 窗口触碰特效</h2>
+    <p class="muted">悬停时浮起、发光或随指针倾斜。</p>
     <div class="demo-grid">
-      <div class="demo-card glass fx-card">
-        <h3>卡片 3D 倾斜 + 流光</h3>
-        <p>移动鼠标：卡片随指针轻微倾斜，一道流光扫过表面（fx-card-glare）。</p>
+      <div class="demo-card glass hover-lift">
+        <h3>悬浮上浮</h3>
+        <p>鼠标悬停时卡片向上浮起，边框亮起柠檬色，阴影加深。</p>
+      </div>
+      <div class="demo-card glass hover-glow">
+        <h3>辉光描边</h3>
+        <p>悬停时整体发出柔光，适合强调可点击的面板。</p>
       </div>
       <div class="demo-card glass fx-card">
-        <h3>点击涟漪</h3>
-        <p>在卡片内任意点击，会从点击处扩散一圈涟漪（fx-ripple）。</p>
+        <h3>3D 倾斜 + 流光（fx-card）</h3>
+        <p>移动鼠标：卡片随指针轻微倾斜，一道流光扫过表面。</p>
       </div>
-      <div class="demo-card glass" style="display:flex; flex-direction:column; gap:12px; justify-content:center;">
-        <span class="muted" style="font-size:0.8rem;">流光文字（fx-shimmer）：</span>
-        <div class="shimmer-line fx-shimmer" data-text="森林工具包">森林工具包</div>
-      </div>
-      <div class="demo-card glass" style="display:flex; flex-direction:column; gap:12px; justify-content:center;">
-        <span class="muted" style="font-size:0.8rem;">故障字（fx-glitch）：</span>
-        <div class="glitch-line fx-glitch" data-text="FREE · 非商业">FREE · 非商业</div>
+      <div class="demo-card glass fx-card hover-lift">
+        <h3>组合效果</h3>
+        <p>上浮 + 倾斜 + 流光可以叠加使用。</p>
       </div>
     </div>
+  </section>
 
-    <div style="display:flex; gap:14px; margin-top: 26px; flex-wrap: wrap;">
-      <button class="btn btn-primary fx-magnetic" id="toast-btn">磁性按钮（试试靠近）</button>
-      <a class="btn fx-magnetic" href="index.html">返回首页</a>
+  <!-- 抽屉效果 -->
+  <section id="drawers">
+    <div class="eyebrow">Drawers</div>
+    <h2>抽屉效果</h2>
+    <p class="muted">从屏幕边缘滑出的面板，适合设置项、通知中心、详情面板。</p>
+    <div class="drawer-row">
+      <button class="btn" data-drawer="drawer-left">← 左侧抽屉</button>
+      <button class="btn" data-drawer="drawer-right">右侧抽屉 →</button>
+      <button class="btn" data-drawer="drawer-bottom">底部抽屉 ↑</button>
     </div>
   </section>
 
 </div>
 
+<!-- 抽屉 × 3 -->
+<div class="drawer-wrap" id="drawer-left">
+  <div class="drawer-backdrop" data-close></div>
+  <aside class="drawer left">
+    <button class="drawer-close" data-close>×</button>
+    <h3>左侧抽屉</h3>
+    <p>常用于主导航菜单、目录树。滑入采用减速曲线，收起时整层淡出。</p>
+    <button class="btn btn-fill" data-close>知道了</button>
+  </aside>
+</div>
+<div class="drawer-wrap" id="drawer-right">
+  <div class="drawer-backdrop" data-close></div>
+  <aside class="drawer right">
+    <button class="drawer-close" data-close>×</button>
+    <h3>右侧抽屉</h3>
+    <p>常用于通知中心、详情面板、历史记录列表。</p>
+    <button class="btn btn-fill" data-close>关闭</button>
+  </aside>
+</div>
+<div class="drawer-wrap" id="drawer-bottom">
+  <div class="drawer-backdrop" data-close></div>
+  <aside class="drawer bottom">
+    <button class="drawer-close" data-close>×</button>
+    <h3>底部抽屉</h3>
+    <p>移动端常见的动作面板样式，圆角顶边 + 上滑入场。</p>
+    <button class="btn btn-fill" data-close>完成</button>
+  </aside>
+</div>
+
 <footer>
-  <div>免费·非商业使用许可 · © 2026 森林 · <a href="index.html">森林工具包</a> · 特效引擎移植自多功能文件处理工具</div>
+  <div>免费·非商业使用许可 · © 2026 森林 · <a href="index.html">森林工具包</a></div>
 </footer>
 
 <script src="assets/effects.js"></script>
@@ -198,10 +303,7 @@
   // ── 背景引擎：首访默认极光，用户选择后持久化 ──
   var stored = null;
   try { stored = localStorage.getItem('forest-bg'); } catch (e) {}
-  if (!stored || stored === 'dot-grid') {
-    // 引擎默认点是阵光场，本页默认改用极光（不覆盖用户已保存的选择）
-    if (stored === null) { try { localStorage.setItem('forest-bg', 'aurora'); } catch (e) {} }
-  }
+  if (stored === null) { try { localStorage.setItem('forest-bg', 'aurora'); } catch (e) {} }
   setupBackground();
   if (!stored) apply('aurora');
 
@@ -246,14 +348,30 @@
   });
 
   // ── 交互动效：逐项守卫初始化，避免单点故障拖垮整页 ──
-  ['setupTitle', 'setupMagnetic', 'setupRipple', 'setupCardObserver', 'setupCardPointer', 'setupGrain', 'setupScrollProgress']
+  ['setupMagnetic', 'setupRipple', 'setupCardObserver', 'setupCardPointer', 'setupGrain', 'setupScrollProgress']
     .forEach(function (fn) {
       try { if (typeof window[fn] === 'function') window[fn](); } catch (e) { /* 单项失败不影响其余 */ }
     });
 
+  // ── 抽屉开关 ──
+  document.querySelectorAll('[data-drawer]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var wrap = document.getElementById(btn.dataset.drawer);
+      if (wrap) wrap.classList.add('open');
+    });
+  });
+  document.querySelectorAll('.drawer-wrap').forEach(function (wrap) {
+    wrap.addEventListener('click', function (e) {
+      if (e.target.hasAttribute('data-close')) wrap.classList.remove('open');
+    });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') document.querySelectorAll('.drawer-wrap.open').forEach(function (w) { w.classList.remove('open'); });
+  });
+
   document.getElementById('toast-btn').addEventListener('click', function () {
     try {
-      if (typeof showToast === 'function') showToast('特效来自 html_tools 的 background.js / motion.js，本页已开源复用。');
+      if (typeof showToast === 'function') showToast('磁性按钮已被点击。');
       else this.textContent = '已点击 ✓';
     } catch (e) { this.textContent = '已点击 ✓'; }
   });
